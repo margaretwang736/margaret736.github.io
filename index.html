@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margaret</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #0e0c0a;
+  --off-white: #f2ede4;
+  --red: #9b2a1a;
+  --gold: #b8882a;
+  --muted: #6b6055;
+  --light-muted: #a09080;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--off-white);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9000; opacity: .5;
+}
+.cursor {
+  position: fixed; width: 9px; height: 9px;
+  background: var(--red); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .15s, height .15s;
+}
+.cursor-ring {
+  position: fixed; width: 34px; height: 34px;
+  border: 1px solid rgba(242,237,228,.3); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all .14s ease;
+}
+.lang-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500; display: flex;
+  justify-content: flex-end; align-items: center;
+  padding: 20px 48px; gap: 4px;
+  background: linear-gradient(to bottom, rgba(14,12,10,.95) 0%, transparent 100%);
+}
+.lang-btn {
+  background: none; border: 1px solid rgba(242,237,228,.12);
+  color: var(--muted); font-family: 'Cormorant Garamond', serif;
+  font-size: .78rem; letter-spacing: .15em; text-transform: uppercase;
+  padding: 5px 11px; cursor: none;
+  transition: border-color .2s, color .2s;
+}
+.lang-btn:hover, .lang-btn.active { border-color: var(--red); color: var(--off-white); }
+#hero {
+  min-height: 100vh; display: grid;
+  grid-template-columns: 55% 45%; position: relative; overflow: hidden;
+}
+.hero-left {
+  display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 100px 64px 80px;
+  position: relative; z-index: 2;
+}
+.hero-right {
+  position: relative; overflow: hidden;
+  background: linear-gradient(160deg, #1a0f0a 0%, #0e0c0a 50%, #0a0e14 100%);
+}
+.hero-right::before {
+  content: '𝄋'; position: absolute;
+  font-size: 28rem; opacity: .03;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  color: var(--off-white); pointer-events: none;
+  animation: breathe 8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { opacity:.03; transform:translate(-50%,-50%) scale(1); }
+  50% { opacity:.055; transform:translate(-50%,-50%) scale(1.04); }
+}
+.stage-vlines { position: absolute; inset: 0; z-index: 1; }
+.stage-vlines span {
+  position: absolute; top:0; bottom:0; width:1px;
+  background: linear-gradient(to bottom, transparent, rgba(242,237,228,.055) 30%, rgba(242,237,228,.055) 70%, transparent);
+}
+.stage-vlines span:nth-child(1) { left:22%; animation: sw 9s ease-in-out infinite; }
+.stage-vlines span:nth-child(2) { left:44%; animation: sw 9s ease-in-out infinite .8s; }
+.stage-vlines span:nth-child(3) { left:66%; animation: sw 9s ease-in-out infinite 1.6s; }
+.stage-vlines span:nth-child(4) { left:88%; animation: sw 9s ease-in-out infinite 2.4s; }
+@keyframes sw { 0%,100%{opacity:.5} 50%{opacity:1} }
+.spotlight {
+  position: absolute; top:-120px; left:40%;
+  width:280px; height:700px;
+  background: radial-gradient(ellipse at top, rgba(242,237,228,.065) 0%, transparent 65%);
+  transform: rotate(12deg); z-index: 2;
+  animation: flicker 7s ease-in-out infinite;
+}
+@keyframes flicker { 0%,100%{opacity:1} 43%{opacity:.9} 45%{opacity:.5} 47%{opacity:.85} }
+.mask-icon {
+  position: absolute; bottom:80px; left:50%;
+  transform: translateX(-50%); z-index: 3;
+  font-size: 10rem; opacity: .08; user-select: none;
+  animation: float 10s ease-in-out infinite; filter: blur(.5px);
+}
+@keyframes float { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-14px)} }
+.red-line {
+  position: absolute; top:0; left:0; width:1px; height:100%;
+  background: linear-gradient(to bottom, transparent, var(--red) 40%, var(--red) 60%, transparent);
+  opacity:.25; z-index:2;
+}
+.name-block { opacity:0; transform:translateY(28px); animation: fu .9s ease forwards .15s; }
+@keyframes fu { to { opacity:1; transform:translateY(0); } }
+.pre-name {
+  font-family: 'IM Fell English', serif; font-style: italic;
+  font-size: .9rem; color: var(--red); letter-spacing: .2em;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 14px;
+}
+.pre-name::after { content:''; width:50px; height:1px; background:var(--red); opacity:.5; }
+h1 {
+  font-family: 'IM Fell English', serif;
+  font-size: clamp(4.5rem, 9vw, 7.5rem);
+  font-weight: 400; line-height: .92; letter-spacing: -.01em; margin-bottom: 32px;
+}
+h1 em { font-style:italic; color:var(--gold); }
+.roles {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px;
+  opacity:0; animation: fu .9s ease forwards .45s;
+}
+.role-tag {
+  font-size: .72rem; letter-spacing: .22em; text-transform: uppercase;
+  padding: 5px 14px; border: 1px solid rgba(242,237,228,.13);
+  color: var(--light-muted); position: relative; overflow: hidden;
+  transition: color .3s, border-color .3s;
+}
+.role-tag::before {
+  content:''; position:absolute; inset:0; background:var(--red);
+  transform:scaleX(0); transform-origin:left; transition:transform .3s ease;
+}
+.role-tag:hover { color:var(--off-white); border-color:var(--red); }
+.role-tag:hover::before { transform:scaleX(1); }
+.role-tag span { position:relative; z-index:1; }
+.tagline {
+  font-size: 1.2rem; font-style:italic; color:var(--light-muted);
+  line-height:1.7; max-width:400px;
+  opacity:0; animation: fu .9s ease forwards .65s;
+}
+.hero-actions {
+  display:flex; gap:14px; margin-top:44px;
+  opacity:0; animation: fu .9s ease forwards .85s;
+}
+.btn-p {
+  font-family:'Cormorant Garamond',serif; font-size:1rem; letter-spacing:.1em;
+  padding:13px 32px; background:var(--red); color:var(--off-white);
+  border:none; cursor:none; text-decoration:none; display:inline-block;
+  transition:background .2s, transform .2s;
+}
+.btn-p:hover { background:#7a1f12; transform:translateY(-2px); }
+.btn-g {
+  font-family:'Cormorant Garamond',serif; font-size:1rem; letter-spacing:.1em;
+  padding:13px 32px; background:transparent; color:var(--off-white);
+  border:1px solid rgba(242,237,228,.2); cursor:none; text-decoration:none; display:inline-block;
+  transition:border-color .2s, transform .2s;
+}
+.btn-g:hover { border-color:var(--off-white); transform:translateY(-2px); }
+.scroll-hint {
+  position: absolute; bottom:36px; left:64px;
+  font-size:.72rem; letter-spacing:.25em; text-transform:uppercase;
+  color:var(--muted); display:flex; align-items:center; gap:12px;
+  opacity:0; animation: fu .9s ease forwards 1.1s;
+}
+.scroll-hint::before {
+  content:''; width:1px; height:40px;
+  background: linear-gradient(to bottom, transparent, var(--muted));
+  animation: scrollline 2s ease-in-out infinite;
+}
+@keyframes scrollline { 0%,100%{opacity:.4} 50%{opacity:1} }
+section { padding: 110px 64px; max-width: 1200px; margin: 0 auto; }
+.sec-label {
+  font-size:.72rem; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--red); margin-bottom:20px;
+  display:flex; align-items:center; gap:16px;
+}
+.sec-label::before { content:''; width:24px; height:1px; background:var(--red); }
+h2.sec-title {
+  font-family:'IM Fell English',serif;
+  font-size:clamp(2.2rem,3.5vw,3.4rem);
+  font-weight:400; line-height:1.1; margin-bottom:56px;
+}
+h2.sec-title em { font-style:italic; color:var(--gold); }
+#about { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+.about-text p { font-size:1.15rem; line-height:1.9; color:var(--light-muted); margin-bottom:22px; }
+.about-text p strong { color:var(--off-white); font-weight:600; }
+.about-stats { padding-top:20px; }
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.stat-cell {
+  background:rgba(242,237,228,.03); border:1px solid rgba(242,237,228,.07);
+  padding:28px 22px; transition:background .3s;
+}
+.stat-cell:hover { background:rgba(155,42,26,.1); }
+.stat-num {
+  font-family:'IM Fell English',serif; font-size:3rem;
+  color:var(--red); display:block; line-height:1; margin-bottom:8px;
+}
+.stat-label { font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+.languages-row {
+  margin-top:2px; padding:22px;
+  background:rgba(242,237,228,.03); border:1px solid rgba(242,237,228,.07);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.lang-flag { font-size:1.4rem; }
+.lang-name { font-size:.78rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+#works { border-top:1px solid rgba(242,237,228,.07); }
+.works-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+.work-card {
+  position:relative; overflow:hidden; cursor:none;
+  aspect-ratio:2/3; background:#141010;
+}
+.work-bg { position:absolute; inset:0; z-index:1; transition:transform .6s ease; }
+.work-card:hover .work-bg { transform:scale(1.04); }
+.work-card:nth-child(1) .work-bg { background:linear-gradient(135deg,#1a0a0a,#2a1010 50%,#0e0a14); }
+.work-card:nth-child(2) .work-bg { background:linear-gradient(135deg,#0a100a,#0e1a12 50%,#141008); }
+.work-card:nth-child(3) .work-bg { background:linear-gradient(135deg,#0a0a1a,#100e20 50%,#1a1008); }
+.work-card:nth-child(4) .work-bg { background:linear-gradient(135deg,#1a1408,#201808 50%,#0e0a0a); }
+.work-card:nth-child(5) .work-bg { background:linear-gradient(135deg,#0e0a18,#180e14 50%,#0a1018); }
+.work-card:nth-child(6) .work-bg { background:linear-gradient(135deg,#0a1410,#0e1a08 50%,#181008); }
+.work-pattern {
+  position:absolute; inset:0; z-index:2; display:flex;
+  align-items:center; justify-content:center;
+  font-size:7rem; opacity:.06; user-select:none;
+  transition:opacity .4s;
+}
+.work-card:hover .work-pattern { opacity:.13; }
+.work-overlay {
+  position:absolute; inset:0; z-index:3;
+  background:linear-gradient(to top, rgba(14,12,10,.92) 0%, rgba(14,12,10,.2) 50%, transparent 100%);
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:28px 24px; transform:translateY(8px);
+  transition:transform .4s ease;
+}
+.work-card:hover .work-overlay { transform:translateY(0); }
+.work-cat { font-size:.68rem; letter-spacing:.22em; text-transform:uppercase; color:var(--red); margin-bottom:8px; }
+.work-title { font-family:'IM Fell English',serif; font-size:1.3rem; font-weight:400; margin-bottom:8px; line-height:1.2; }
+.work-year { font-size:.78rem; color:var(--muted); }
+.works-cta { text-align:center; margin-top:48px; }
+#contact { border-top:1px solid rgba(242,237,228,.07); display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.contact-left .tagline-big {
+  font-family:'IM Fell English',serif;
+  font-size:clamp(2rem,3vw,2.8rem);
+  font-weight:400; line-height:1.25; margin-bottom:32px;
+}
+.contact-left .tagline-big em { font-style:italic; color:var(--gold); }
+.contact-left p { font-size:1.1rem; color:var(--light-muted); line-height:1.8; margin-bottom:36px; }
+.contact-email {
+  font-family:'IM Fell English',serif; font-size:1.6rem;
+  font-style:italic; color:var(--off-white); text-decoration:none;
+  border-bottom:1px solid rgba(242,237,228,.2); padding-bottom:4px;
+  transition:color .2s, border-color .2s;
+}
+.contact-email:hover { color:var(--gold); border-color:var(--gold); }
+.social-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.social-link {
+  background:rgba(242,237,228,.03); border:1px solid rgba(242,237,228,.07);
+  padding:24px 20px; text-decoration:none; color:var(--off-white);
+  display:flex; flex-direction:column; gap:8px;
+  transition:background .3s, border-color .3s;
+}
+.social-link:hover { background:rgba(155,42,26,.1); border-color:rgba(155,42,26,.3); }
+.social-icon { font-size:1.5rem; }
+.social-name { font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.social-handle { font-size:1rem; font-style:italic; }
+footer {
+  border-top:1px solid rgba(242,237,228,.07);
+  padding:40px 64px; display:flex; justify-content:space-between; align-items:center;
+  max-width:1200px; margin:0 auto;
+}
+.footer-name { font-family:'IM Fell English',serif; font-size:1.3rem; font-style:italic; color:var(--muted); }
+.footer-copy { font-size:.75rem; letter-spacing:.1em; color:var(--muted); }
+.footer-bar {
+  border-top:1px solid rgba(242,237,228,.05);
+  padding:20px 64px; text-align:center;
+  font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); opacity:.6;
+}
+.reveal { opacity:0; transform:translateY(32px); transition:opacity .8s ease,transform .8s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+@media(max-width:768px){
+  #hero{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .hero-left{padding:100px 28px 60px}
+  section{padding:70px 28px}
+  #about,#contact{grid-template-columns:1fr;gap:48px}
+  .works-grid{grid-template-columns:1fr 1fr}
+  .lang-bar{padding:16px 20px;gap:3px}
+  .lang-btn{padding:4px 8px;font-size:.7rem}
+  footer{padding:30px 28px;flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('zh')">中文</button>
+  <button class="lang-btn" onclick="setLang('de')">DE</button>
+  <button class="lang-btn" onclick="setLang('fr')">FR</button>
+  <button class="lang-btn" onclick="setLang('es')">ES</button>
+</nav>
+
+<section id="hero">
+  <div class="hero-left">
+    <div class="name-block">
+      <div class="pre-name" data-i18n="prename">— Creator · Artist · Storyteller</div>
+      <h1>Mar<em>garet</em></h1>
+      <div class="roles">
+        <div class="role-tag"><span data-i18n="role1">Writing</span></div>
+        <div class="role-tag"><span data-i18n="role2">Visual Design</span></div>
+        <div class="role-tag"><span data-i18n="role3">Stage & Theatre</span></div>
+      </div>
+      <p class="tagline" data-i18n="tagline">Words that breathe. Images that speak.<br>Stages that remember.</p>
+      <div class="hero-actions">
+        <a href="#works" class="btn-p" data-i18n="btn_works">See My Work</a>
+        <a href="#contact" class="btn-g" data-i18n="btn_contact">Get in Touch</a>
+      </div>
+    </div>
+    <div class="scroll-hint" data-i18n="scroll">Scroll</div>
+  </div>
+  <div class="hero-right">
+    <div class="stage-vlines"><span></span><span></span><span></span><span></span></div>
+    <div class="spotlight"></div>
+    <div class="mask-icon">🎭</div>
+    <div class="red-line"></div>
+  </div>
+</section>
+
+<div style="border-top:1px solid rgba(242,237,228,.07)">
+<section id="about">
+  <div class="about-text reveal">
+    <div class="sec-label" data-i18n="about_label">About</div>
+    <h2 class="sec-title" data-i18n="about_title">A mind<br>between <em>worlds</em></h2>
+    <p data-i18n="about_p1">I create at the intersection of language, image, and live performance — three disciplines that, for me, are <strong>one conversation</strong>.</p>
+    <p data-i18n="about_p2">Whether I'm writing long-form essays, directing a devised theatre piece, or designing a visual identity, I'm always asking: <strong>what does this want to become?</strong></p>
+    <p data-i18n="about_p3">Available for commissions, collaborations, and projects that refuse to fit into a single category.</p>
+  </div>
+  <div class="about-stats reveal">
+    <div class="stat-grid">
+      <div class="stat-cell"><span class="stat-num">12+</span><span class="stat-label" data-i18n="stat1">Years Creating</span></div>
+      <div class="stat-cell"><span class="stat-num">38</span><span class="stat-label" data-i18n="stat2">Projects</span></div>
+      <div class="stat-cell"><span class="stat-num">9</span><span class="stat-label" data-i18n="stat3">Stage Productions</span></div>
+      <div class="stat-cell"><span class="stat-num">5</span><span class="stat-label" data-i18n="stat4">Languages</span></div>
+    </div>
+    <div class="languages-row">
+      <span class="lang-flag">🇬🇧</span><span class="lang-name">EN</span>
+      <span class="lang-flag">🇨🇳</span><span class="lang-name">中文</span>
+      <span class="lang-flag">🇩🇪</span><span class="lang-name">DE</span>
+      <span class="lang-flag">🇫🇷</span><span class="lang-name">FR</span>
+      <span class="lang-flag">🇪🇸</span><span class="lang-name">ES</span>
+    </div>
+  </div>
+</section>
+</div>
+
+<div style="background:rgba(0,0,0,.2)">
+<section id="works">
+  <div class="sec-label reveal" data-i18n="works_label">Selected Work</div>
+  <h2 class="sec-title reveal" data-i18n="works_title">Things I've <em>made</em></h2>
+  <div class="works-grid reveal">
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">✍︎</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_writing">Writing</div>
+        <div class="work-title" data-i18n="w1_title">The Cartography of Grief</div>
+        <div class="work-year">2024 · Essay Series</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">⬡</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_design">Visual Design</div>
+        <div class="work-title" data-i18n="w2_title">Système Lacunaire</div>
+        <div class="work-year">2024 · Brand Identity</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">🎭</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_theatre">Theatre</div>
+        <div class="work-title" data-i18n="w3_title">Nach dem Schweigen</div>
+        <div class="work-year">2023 · Devised Performance</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">◈</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_design">Visual Design</div>
+        <div class="work-title" data-i18n="w4_title">Tierra Sin Nombre</div>
+        <div class="work-year">2023 · Editorial Layout</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">☽</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_writing">Writing</div>
+        <div class="work-title" data-i18n="w5_title">Eleven Rooms, One Door</div>
+        <div class="work-year">2022 · Fiction</div>
+      </div>
+    </div>
+    <div class="work-card">
+      <div class="work-bg"></div><div class="work-pattern">𝄞</div>
+      <div class="work-overlay">
+        <div class="work-cat" data-i18n="cat_theatre">Theatre</div>
+        <div class="work-title" data-i18n="w6_title">Le Jardin des Voix</div>
+        <div class="work-year">2022 · Direction & Set</div>
+      </div>
+    </div>
+  </div>
+  <div class="works-cta reveal">
+    <a href="#contact" class="btn-g" data-i18n="works_cta">Commission a Project →</a>
+  </div>
+</section>
+</div>
+
+<div style="border-top:1px solid rgba(242,237,228,.07)">
+<section id="contact">
+  <div class="contact-left reveal">
+    <div class="sec-label" data-i18n="contact_label">Contact</div>
+    <p class="tagline-big" data-i18n="contact_title">Let's make<br>something <em>strange</em><br>and beautiful.</p>
+    <p data-i18n="contact_p">Open to writing commissions, visual design projects, theatre collaborations, and anything in between.</p>
+    <a href="mailto:hello@margaret.work" class="contact-email">hello@margaret.work</a>
+  </div>
+  <div class="social-grid reveal">
+    <a href="#" class="social-link">
+      <span class="social-icon">📝</span>
+      <span class="social-name">Newsletter</span>
+      <span class="social-handle" data-i18n="social_sub">Subscribe</span>
+    </a>
+    <a href="#" class="social-link">
+      <span class="social-icon">◎</span>
+      <span class="social-name">Instagram</span>
+      <span class="social-handle">@margaret</span>
+    </a>
+    <a href="#" class="social-link">
+      <span class="social-icon">✦</span>
+      <span class="social-name">LinkedIn</span>
+      <span class="social-handle" data-i18n="social_li">Profile</span>
+    </a>
+    <a href="#" class="social-link">
+      <span class="social-icon">⟐</span>
+      <span class="social-name">Are.na</span>
+      <span class="social-handle">margaret</span>
+    </a>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="footer-name">Margaret</div>
+  <div class="footer-copy" data-i18n="footer_copy">© 2025 · All rights reserved</div>
+</footer>
+<div class="footer-bar" data-i18n="footer_bar">Writing · Visual Design · Stage & Theatre</div>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+document.querySelectorAll('a,button,.work-card,.stat-cell,.social-link').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='16px';cursor.style.height='16px';ring.style.width='50px';ring.style.height='50px';ring.style.borderColor='rgba(155,42,26,.5)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='9px';cursor.style.height='9px';ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(242,237,228,.3)';});
+});
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+const i18n={
+  en:{prename:'— Creator · Artist · Storyteller',role1:'Writing',role2:'Visual Design',role3:'Stage & Theatre',tagline:'Words that breathe. Images that speak.<br>Stages that remember.',btn_works:'See My Work',btn_contact:'Get in Touch',scroll:'Scroll',about_label:'About',about_title:'A mind<br>between <em>worlds</em>',about_p1:'I create at the intersection of language, image, and live performance — three disciplines that, for me, are <strong>one conversation</strong>.',about_p2:'Whether I\'m writing long-form essays, directing a devised theatre piece, or designing a visual identity, I\'m always asking: <strong>what does this want to become?</strong>',about_p3:'Available for commissions, collaborations, and projects that refuse to fit into a single category.',stat1:'Years Creating',stat2:'Projects',stat3:'Stage Productions',stat4:'Languages',works_label:'Selected Work',works_title:'Things I\'ve <em>made</em>',cat_writing:'Writing',cat_design:'Visual Design',cat_theatre:'Theatre',w1_title:'The Cartography of Grief',w2_title:'Système Lacunaire',w3_title:'Nach dem Schweigen',w4_title:'Tierra Sin Nombre',w5_title:'Eleven Rooms, One Door',w6_title:'Le Jardin des Voix',works_cta:'Commission a Project →',contact_label:'Contact',contact_title:'Let\'s make<br>something <em>strange</em><br>and beautiful.',contact_p:'Open to writing commissions, visual design projects, theatre collaborations, and anything in between.',social_sub:'Subscribe',social_li:'Profile',footer_copy:'© 2025 · All rights reserved',footer_bar:'Writing · Visual Design · Stage & Theatre'},
+  zh:{prename:'— 创作者 · 艺术家 · 叙事者',role1:'写作',role2:'视觉设计',role3:'舞台剧场',tagline:'文字呼吸。图像言说。<br>舞台记忆。',btn_works:'查看作品',btn_contact:'联系我',scroll:'向下滚动',about_label:'关于',about_title:'游走于<br><em>世界之间</em>的心灵',about_p1:'我在语言、图像与现场表演的交汇处创作——三个领域，对我而言是<strong>一场对话</strong>。',about_p2:'无论是撰写长篇散文、执导剧场作品，还是设计视觉形象，我始终在问：<strong>这想成为什么？</strong>',about_p3:'欢迎委托创作、合作及拒绝被单一分类的项目。',stat1:'创作年资',stat2:'项目数量',stat3:'舞台制作',stat4:'语言能力',works_label:'精选作品',works_title:'我所<em>创造</em>的',cat_writing:'写作',cat_design:'视觉设计',cat_theatre:'剧场',w1_title:'悲伤的地图学',w2_title:'Système Lacunaire',w3_title:'Nach dem Schweigen',w4_title:'Tierra Sin Nombre',w5_title:'十一个房间，一扇门',w6_title:'Le Jardin des Voix',works_cta:'委托项目 →',contact_label:'联系',contact_title:'让我们一起创作<br>某种<em>奇异</em><br>而美丽的东西。',contact_p:'欢迎写作委托、视觉设计项目、剧场合作，以及一切介于之间的可能。',social_sub:'订阅',social_li:'主页',footer_copy:'© 2025 · 保留所有权利',footer_bar:'写作 · 视觉设计 · 舞台剧场'},
+  de:{prename:'— Autorin · Künstlerin · Erzählerin',role1:'Schreiben',role2:'Visuelles Design',role3:'Theater & Bühne',tagline:'Wörter, die atmen. Bilder, die sprechen.<br>Bühnen, die erinnern.',btn_works:'Meine Arbeit',btn_contact:'Kontakt',scroll:'Scrollen',about_label:'Über mich',about_title:'Ein Geist<br>zwischen <em>Welten</em>',about_p1:'Ich schaffe an der Schnittstelle von Sprache, Bild und Bühnenperformance — drei Disziplinen, die für mich <strong>ein Gespräch</strong> sind.',about_p2:'Ob Essayschreiben, Theaterregie oder visuelle Identität — ich frage immer: <strong>Was will das werden?</strong>',about_p3:'Offen für Aufträge, Kollaborationen und Projekte, die sich einer Kategorie verweigern.',stat1:'Jahre Erfahrung',stat2:'Projekte',stat3:'Bühnenproduktionen',stat4:'Sprachen',works_label:'Ausgewählte Werke',works_title:'Was ich <em>geschaffen</em> habe',cat_writing:'Schreiben',cat_design:'Visuelles Design',cat_theatre:'Theater',w1_title:'Die Kartographie der Trauer',w2_title:'Système Lacunaire',w3_title:'Nach dem Schweigen',w4_title:'Tierra Sin Nombre',w5_title:'Elf Zimmer, eine Tür',w6_title:'Le Jardin des Voix',works_cta:'Projekt anfragen →',contact_label:'Kontakt',contact_title:'Lass uns etwas<br><em>Seltsames</em><br>und Schönes machen.',contact_p:'Offen für Schreibaufträge, Designprojekte, Theaterkollaborationen und alles dazwischen.',social_sub:'Abonnieren',social_li:'Profil',footer_copy:'© 2025 · Alle Rechte vorbehalten',footer_bar:'Schreiben · Visuelles Design · Theater'},
+  fr:{prename:'— Créatrice · Artiste · Conteuse',role1:'Écriture',role2:'Design visuel',role3:'Théâtre & Scène',tagline:'Des mots qui respirent. Des images qui parlent.<br>Des scènes qui se souviennent.',btn_works:'Voir mon travail',btn_contact:'Me contacter',scroll:'Défiler',about_label:'À propos',about_title:'Un esprit<br>entre les <em>mondes</em>',about_p1:'Je crée à l\'intersection du langage, de l\'image et de la performance vivante — trois disciplines qui forment, pour moi, <strong>une seule conversation</strong>.',about_p2:'Qu\'il s\'agisse d\'écrire des essais, de mettre en scène ou de concevoir une identité visuelle, je pose toujours la même question : <strong>que veut devenir cela ?</strong>',about_p3:'Disponible pour des commandes, collaborations et projets qui refusent d\'entrer dans une seule catégorie.',stat1:'Années de création',stat2:'Projets',stat3:'Productions scéniques',stat4:'Langues',works_label:'Travaux sélectionnés',works_title:'Ce que j\'ai <em>créé</em>',cat_writing:'Écriture',cat_design:'Design visuel',cat_theatre:'Théâtre',w1_title:'La Cartographie du deuil',w2_title:'Système Lacunaire',w3_title:'Nach dem Schweigen',w4_title:'Tierra Sin Nombre',w5_title:'Onze pièces, une porte',w6_title:'Le Jardin des Voix',works_cta:'Commander un projet →',contact_label:'Contact',contact_title:'Créons quelque chose<br>d\'<em>étrange</em><br>et de beau.',contact_p:'Ouverte aux commandes d\'écriture, projets de design, collaborations théâtrales et tout ce qui se trouve entre les deux.',social_sub:'S\'abonner',social_li:'Profil',footer_copy:'© 2025 · Tous droits réservés',footer_bar:'Écriture · Design visuel · Théâtre'},
+  es:{prename:'— Creadora · Artista · Narradora',role1:'Escritura',role2:'Diseño visual',role3:'Teatro & Escena',tagline:'Palabras que respiran. Imágenes que hablan.<br>Escenas que recuerdan.',btn_works:'Ver mi trabajo',btn_contact:'Contáctame',scroll:'Desplazar',about_label:'Sobre mí',about_title:'Una mente<br>entre <em>mundos</em>',about_p1:'Creo en la intersección del lenguaje, la imagen y la performance en vivo — tres disciplinas que, para mí, son <strong>una sola conversación</strong>.',about_p2:'Ya sea escribiendo ensayos, dirigiendo teatro o diseñando una identidad visual, siempre pregunto lo mismo: <strong>¿qué quiere llegar a ser esto?</strong>',about_p3:'Disponible para encargos, colaboraciones y proyectos que se niegan a caber en una sola categoría.',stat1:'Años creando',stat2:'Proyectos',stat3:'Producciones teatrales',stat4:'Idiomas',works_label:'Trabajo seleccionado',works_title:'Cosas que he <em>creado</em>',cat_writing:'Escritura',cat_design:'Diseño visual',cat_theatre:'Teatro',w1_title:'La cartografía del duelo',w2_title:'Système Lacunaire',w3_title:'Nach dem Schweigen',w4_title:'Tierra Sin Nombre',w5_title:'Once habitaciones, una puerta',w6_title:'Le Jardin des Voix',works_cta:'Encargar un proyecto →',contact_label:'Contacto',contact_title:'Hagamos algo<br><em>extraño</em><br>y hermoso.',contact_p:'Abierta a encargos de escritura, proyectos de diseño visual, colaboraciones teatrales y todo lo que hay en medio.',social_sub:'Suscribirse',social_li:'Perfil',footer_copy:'© 2025 · Todos los derechos reservados',footer_bar:'Escritura · Diseño visual · Teatro'}
+};
+
+function setLang(lang){
+  const t=i18n[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(t[k]!==undefined)el.innerHTML=t[k];
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn=>{
+    const map={'EN':'en','中文':'zh','DE':'de','FR':'fr','ES':'es'};
+    btn.classList.toggle('active',map[btn.textContent]===lang);
+  });
+  document.documentElement.lang=lang;
+}
+</script>
+</body>
+</html>
